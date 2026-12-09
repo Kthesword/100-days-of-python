@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Days of Python - Kalid Adem</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --amber:#f59e0b;--rose:#f43f5e;--fuchsia:#d946ef;--yellow:#eab308;
+  --bg:#0a0604;--surface:rgba(245,158,11,0.06);--glass:rgba(245,158,11,0.08);
+  --glass-border:rgba(244,63,94,0.2);--text:#e2e8f0;--text-dim:#94a3b8;
+  --radius:16px;--glow:0 0 40px rgba(245,158,11,0.1);
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+.bg-mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg-mesh .orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 20s ease-in-out infinite}
+.bg-mesh .orb:nth-child(1){width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,0.12),transparent 70%);top:-10%;left:-5%}
+.bg-mesh .orb:nth-child(2){width:400px;height:400px;background:radial-gradient(circle,rgba(244,63,94,0.1),transparent 70%);bottom:10%;right:-5%;animation-delay:-7s}
+.bg-mesh .orb:nth-child(3){width:350px;height:350px;background:radial-gradient(circle,rgba(217,70,239,0.08),transparent 70%);top:40%;left:30%;animation-delay:-14s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-40px) scale(1.1)}66%{transform:translate(-20px,30px) scale(0.9)}}
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(10,6,4,0.75);border-bottom:1px solid var(--glass-border)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
+.nav-icon{width:28px;height:28px}
+.nav-brand{font-size:1.2rem;font-weight:700;color:var(--amber);text-decoration:none}
+.hero{padding:110px 0 50px;text-align:center}
+.badge{display:inline-flex;gap:8px;padding:6px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:999px;font-size:0.75rem;color:var(--amber);letter-spacing:1.5px;margin-bottom:20px}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:14px}
+.hero h1 .accent{background:linear-gradient(135deg,var(--amber),var(--rose),var(--fuchsia));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1rem;color:var(--text-dim);max-width:600px;margin:0 auto 30px}
+.progress-bar{max-width:600px;margin:0 auto 40px;background:rgba(245,158,11,0.1);border-radius:999px;height:20px;overflow:hidden;border:1px solid var(--glass-border)}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--rose));width:20%;transition:width 1s;position:relative}
+.progress-fill::after{content:'Day 20/100';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:0.65rem;font-weight:700;color:#000}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:60px}
+.stat{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;text-align:center;backdrop-filter:blur(10px)}
+.stat-num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--amber),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:0.8rem;color:var(--text-dim);margin-top:4px}
+.section-title{font-size:1.5rem;font-weight:700;text-align:center;margin-bottom:32px}.section-title .accent{color:var(--amber)}
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:60px}
+.phase{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.phase.active{border-color:var(--amber)}
+.phase.active::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--rose))}
+.phase h4{font-size:0.95rem;color:var(--amber);margin-bottom:4px}
+.phase .days{font-size:0.75rem;color:var(--fuchsia);margin-bottom:8px}
+.phase p{font-size:0.8rem;color:var(--text-dim)}
+.phase .status{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;font-size:0.7rem;font-weight:600}
+.phase .status.active{background:rgba(245,158,11,0.15);color:var(--amber)}
+.phase .status.upcoming{background:rgba(148,163,184,0.1);color:var(--text-dim)}
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:60px}
+.topic-tag{padding:12px;background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;text-align:center;font-size:0.85rem;color:var(--text-dim);backdrop-filter:blur(10px)}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:60px}
+.proj{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(10px)}
+.proj h4{color:var(--amber);margin-bottom:6px}
+.proj p{font-size:0.85rem;color:var(--text-dim)}
+.proj .day{font-size:0.7rem;color:var(--fuchsia);margin-top:8px}
+footer{text-align:center;padding:40px 0;border-top:1px solid var(--glass-border);color:var(--text-dim);font-size:0.85rem}
+footer a{color:var(--amber);text-decoration:none}
+.chat-toggle{position:fixed;bottom:24px;right:24px;z-index:200;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--rose));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(245,158,11,0.25);transition:transform 0.3s}
+.chat-toggle:hover{transform:scale(1.1)}
+.chat-toggle svg{width:28px;height:28px;fill:#fff}
+.chat-panel{position:fixed;bottom:90px;right:24px;z-index:200;width:380px;max-height:500px;border-radius:var(--radius);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(10,6,4,0.92);border:1px solid var(--glass-border);display:none;flex-direction:column;box-shadow:var(--glow)}
+.chat-panel.open{display:flex}
+.chat-header{padding:14px;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center}
+.chat-header h3{font-size:0.95rem;color:var(--amber)}
+.chat-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1.3rem}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:340px}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:0.85rem;line-height:1.5}
+.chat-msg.bot{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.12);align-self:flex-start}
+.chat-msg.user{background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.15);align-self:flex-end}
+.chat-input-area{padding:12px;border-top:1px solid var(--glass-border);display:flex;gap:8px}
+.chat-input-area input{flex:1;background:rgba(245,158,11,0.05);border:1px solid var(--glass-border);border-radius:999px;padding:10px 16px;color:var(--text);font-size:0.85rem;outline:none}
+.chat-input-area input:focus{border-color:var(--amber)}
+.chat-input-area input::placeholder{color:var(--text-dim)}
+.chat-input-area button{background:var(--amber);border:none;border-radius:50%;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chat-input-area button svg{width:18px;height:18px;fill:#000}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}.chat-panel{width:calc(100% - 32px);right:16px;bottom:84px}}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<nav><div class="nav-inner">
+<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+<a href="#" class="nav-brand">100 Days of Python</a>
+</div></nav>
+
+<div class="container">
+<section class="hero">
+  <div class="badge">PYTHON &middot; 100 DAYS &middot; CODE CHALLENGE &middot; A2SV</div>
+  <h1><span class="accent">100 Days</span> of Python</h1>
+  <p>A structured journey from Python fundamentals to advanced projects. Building one day at a time, one script at a time.</p>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</section>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-num">100</div><div class="stat-label">Total Days</div></div>
+  <div class="stat"><div class="stat-num">5</div><div class="stat-label">Learning Phases</div></div>
+  <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Mini Projects</div></div>
+  <div class="stat"><div class="stat-num">Python 3</div><div class="stat-label">Language</div></div>
+</div>
+
+<h2 class="section-title">Learning <span class="accent">Phases</span></h2>
+<div class="phase-grid">
+  <div class="phase active"><h4>Fundamentals</h4><div class="days">Days 1-20</div><p>Variables, loops, functions, OOP basics, string manipulation</p><span class="status active">In Progress</span></div>
+  <div class="phase"><h4>Intermediate</h4><div class="days">Days 21-40</div><p>File handling, error handling, decorators, modules, generators</p><span class="status upcoming">Upcoming</span></div>
+  <div class="phase"><h4>DSA</h4><div class="days">Days 41-60</div><p>Lists, dicts, stacks, queues, trees, graphs, sorting</p><span class="status upcoming">Upcoming</span></div>
+  <div class="phase"><h4>Web & Automation</h4><div class="days">Days 61-80</div><p>Flask, REST APIs, web scraping, Selenium, automation</p><span class="status upcoming">Upcoming</span></div>
+  <div class="phase"><h4>Projects</h4><div class="days">Days 81-100</div><p>Real-world apps, CLI tools, data analysis, capstone</p><span class="status upcoming">Upcoming</span></div>
+</div>
+
+<h2 class="section-title">Topics <span class="accent">Covered</span></h2>
+<div class="topics-grid">
+  <div class="topic-tag">Variables & Types</div><div class="topic-tag">Control Flow</div>
+  <div class="topic-tag">Functions</div><div class="topic-tag">OOP</div>
+  <div class="topic-tag">File I/O</div><div class="topic-tag">Error Handling</div>
+  <div class="topic-tag">Decorators</div><div class="topic-tag">Generators</div>
+  <div class="topic-tag">Data Structures</div><div class="topic-tag">Algorithms</div>
+  <div class="topic-tag">Flask</div><div class="topic-tag">REST APIs</div>
+  <div class="topic-tag">Web Scraping</div><div class="topic-tag">Automation</div>
+  <div class="topic-tag">Pandas</div><div class="topic-tag">Matplotlib</div>
+</div>
+
+<h2 class="section-title">Sample <span class="accent">Projects</span></h2>
+<div class="projects-grid">
+  <div class="proj"><h4>Number Guessing Game</h4><p>Console-based game with difficulty levels and score tracking</p><div class="day">Day 5</div></div>
+  <div class="proj"><h4>Password Generator</h4><p>Customizable strong password generator with copy-to-clipboard</p><div class="day">Day 10</div></div>
+  <div class="proj"><h4>Contact Book</h4><p>CRUD operations with file persistence and search</p><div class="day">Day 15</div></div>
+  <div class="proj"><h4>Quiz App</h4><p>OOP-based trivia quiz with scoring and categories</p><div class="day">Day 20</div></div>
+</div>
+
+<footer><p>Built by <a href="https://github.com/Kthesword" target="_blank">Kalid Adem</a> &middot; A2SV &middot; ASTU</p></footer>
+</div>
+
+<button class="chat-toggle" onclick="toggleChat()" aria-label="Open chat"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="chat-panel" id="chatPanel">
+<div class="chat-header"><h3>Python Guide</h3><button class="chat-close" onclick="toggleChat()">&times;</button></div>
+<div class="chat-messages" id="chatMessages"><div class="chat-msg bot">Hey! Ask me about the 100 Days of Python challenge — topics, phases, projects, or Kalid's learning journey!</div></div>
+<div class="chat-input-area"><input type="text" id="chatInput" placeholder="Ask about Python learning..." onkeypress="if(event.key==='Enter')sendChat()"><button onclick="sendChat()"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>
+</div>
+
+<script>
+const KB=[
+{k:["about","what","overview","challenge"],a:"100 Days of Python is a structured learning challenge covering Python from basics to advanced projects. Split into 5 phases of 20 days each: Fundamentals, Intermediate, DSA, Web & Automation, and Projects."},
+{k:["phase","stage","structure","plan"],a:"The challenge has 5 phases: Days 1-20 (Fundamentals — variables, loops, functions, OOP), Days 21-40 (Intermediate — files, errors, decorators), Days 41-60 (DSA — data structures & algorithms), Days 61-80 (Web & Automation — Flask, APIs, scraping), Days 81-100 (Projects — real-world applications)."},
+{k:["fundamental","basic","beginner","start","day 1"],a:"Days 1-20 cover Python fundamentals: variables and data types, control flow (if/else, loops), functions and scope, string manipulation, list comprehensions, dictionaries, tuples, sets, and OOP basics (classes, objects, inheritance)."},
+{k:["intermediate","decorator","generator","file"],a:"Days 21-40 cover intermediate Python: file handling (read/write/CSV/JSON), error handling (try/except/finally), decorators and closures, generators and iterators, modules and packages, regular expressions, and lambda functions."},
+{k:["dsa","data structure","algorithm","sort"],a:"Days 41-60 cover DSA in Python: linked lists, stacks, queues, hash tables, binary trees, graphs, sorting algorithms (bubble, merge, quick), searching (binary search, BFS, DFS), and dynamic programming basics."},
+{k:["web","flask","api","scraping","automation"],a:"Days 61-80 cover web development and automation: Flask web framework, REST API design, requests library, BeautifulSoup web scraping, Selenium browser automation, working with databases, and building API clients."},
+{k:["project","build","app","capstone"],a:"Days 81-100 focus on real-world projects: CLI tools, data analysis with pandas, visualization with matplotlib, a full Flask web app, automation scripts, and a capstone project combining multiple skills learned throughout the challenge."},
+{k:["progress","current","now","status"],a:"Currently on Phase 1 (Fundamentals), around Day 20. Completed topics include variables, loops, functions, string manipulation, and OOP basics. Sample projects built: Number Guessing Game, Password Generator, Contact Book, Quiz App."},
+{k:["language","python","tech","tool"],a:"The challenge uses Python 3.x with libraries including Flask, requests, BeautifulSoup, pandas, matplotlib, and Selenium. Development tools: VS Code, Git, Jupyter Notebooks, and the Python REPL."},
+{k:["a2sv","training","learn"],a:"This challenge complements Kalid's A2SV (Africa to Silicon Valley) training where he built strong DSA foundations in Python. The 100 Days challenge extends that into web development, automation, and project-based learning."},
+{k:["developer","kalid","who"],a:"Kalid Adem is a junior fullstack developer from Ethiopia studying at ASTU. He trained at A2SV, mentors beginner students, and builds with Python, Go, React, and Next.js. Contact: kjbuta@gmail.com"},
+{k:["tip","advice","how","recommend"],a:"Key tips for the challenge: code every single day even if it's just 30 minutes, build projects not just exercises, review and refactor old code, write comments explaining your logic, and push every day's work to GitHub."}
+];
+function toggleChat(){document.getElementById('chatPanel').classList.toggle('open')}
+function sendChat(){const i=document.getElementById('chatInput');const m=i.value.trim();if(!m)return;addMsg(m,'user');i.value='';setTimeout(()=>addMsg(getResp(m),'bot'),400)}
+function addMsg(t,c){const d=document.createElement('div');d.className='chat-msg '+c;d.textContent=t;const m=document.getElementById('chatMessages');m.appendChild(d);m.scrollTop=m.scrollHeight}
+function getResp(q){const l=q.toLowerCase();let best=null,bs=0;for(const e of KB){let s=0;for(const k of e.k)if(l.includes(k))s++;if(s>bs){bs=s;best=e}}return best&&bs>0?best.a:"I can tell you about the 100 Days of Python challenge — the 5 learning phases, topics covered (basics to web dev), sample projects, current progress, A2SV training connection, or tips for the challenge. What interests you?"}
+</script>
+</body>
+</html>
